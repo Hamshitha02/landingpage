@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Currency Converter</title>
+    <!-- Professional Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- COMBINED CSS --- */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --error: #ef4444;
+            --success-bg: #f0fdf4;
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: row;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            min-height: 500px;
+        }
+
+        /* Left Side: Image Panel using Unsplash */
+        .image-section {
+            flex: 1;
+            background-image: url('https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            width: 100%;
+            padding: 40px;
+            color: #ffffff;
+        }
+
+        .overlay h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .overlay p {
+            font-size: 1rem;
+            color: #d1d5db;
+            line-height: 1.5;
+        }
+
+        /* Right Side: Converter Form */
+        .converter-section {
+            flex: 1;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: white;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+            background-color: #f9fafb;
+            appearance: none; /* remove default arrow for custom styling mostly */
+        }
+        
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .half {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .swap-btn {
+            background-color: transparent;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-top: 20px; /* aligns with inputs */
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .swap-btn:hover {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+            transform: rotate(180deg);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            margin-top: 20px;
+        }
+
+        .primary-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--success-bg);
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .result-box.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .rate-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        #finalAmount {
+            color: #166534;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        #finalAmount span {
+            font-size: 1.2rem;
+            color: #15803d;
+        }
+
+        /* Mobile Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .image-section {
+                min-height: 200px;
+                flex: none;
+            }
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .swap-btn {
+                margin: 5px 0;
+                transform: rotate(90deg);
+            }
+            .swap-btn:hover {
+                transform: rotate(270deg);
+            }
+            .half {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Visual Section with Public Photo -->
+        <div class="image-section">
+            <div class="overlay">
+                <h2>Global Exchange.</h2>
+                <p>Convert your currency instantly with enterprise-grade accuracy and fixed rates.</p>
+            </div>
+        </div>
+        
+        <!-- Interactive Converter Section -->
+        <div class="converter-section">
+            <h1>Currency Converter</h1>
+            <p class="subtitle">Check standard fixed rates for USD, EUR & INR</p>
+            
+            <div class="input-group">
+                <label for="amount">Amount</label>
+                <input type="number" id="amount" placeholder="e.g. 100.00" min="0.01" step="any">
+                <div id="amountError" class="error-text">Please enter a valid amount greater than zero.</div>
+            </div>
+
+            <div class="row">
+                <div class="input-group half">
+                    <label for="fromCurrency">From</label>
+                    <select id="fromCurrency">
+                        <option value="USD" selected>USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="INR">INR - Indian Rupee</option>
+                    </select>
+                </div>
+                
+                <button id="swapBtn" class="swap-btn" aria-label="Swap Currencies" title="Swap currencies">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 10L12 15L17 10" transform="rotate(90 12 12) translate(0, -6)"/>
+                        <path d="M17 10L12 5L7 10" transform="rotate(90 12 12) translate(0, 6)"/>
+                        <!-- Double arrow approximation -->
+                        <polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="14" x2="21" y2="3"></line>
+                        <polyline points="8 21 3 21 3 16"></polyline><line x1="20" y1="10" x2="3" y2="21"></line>
+                    </svg>
+                </button>
+
+                <div class="input-group half">
+                    <label for="toCurrency">To</label>
+                    <select id="toCurrency">
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="INR" selected>INR - Indian Rupee</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="convertBtn" class="primary-btn">Convert Currency</button>
+
+            <!-- Results Panel inside Form -->
+            <div id="resultBox" class="result-box hidden">
+                <p class="rate-info" id="rateInfo">1 USD = 83.20 INR</p>
+                <h2 id="finalAmount">83.20 <span>INR</span></h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- COMBINED JAVASCRIPT --- -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Fixed exchange rates (Base: USD = 1)
+            const exchangeRates = {
+                USD: 1.00,
+                EUR: 0.93,
+                INR: 83.35 // Approximate common fixed rate
+            };
+
+            // DOM Elements
+            const amountInput = document.getElementById('amount');
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            const resultBox = document.getElementById('resultBox');
+            const finalAmountEl = document.getElementById('finalAmount');
+            const rateInfoEl = document.getElementById('rateInfo');
+            const amountErrorDiv = document.getElementById('amountError');
+
+            // Formatter for currency (adds commas)
+            const formatCurrency = (number) => {
+                return new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(number);
+            };
+
+            const calculateConversion = () => {
+                const amountVal = parseFloat(amountInput.value);
+                
+                // Input validation
+                if (isNaN(amountVal) || amountVal <= 0) {
+                    amountInput.style.borderColor = 'var(--error)';
+                    amountErrorDiv.style.display = 'block';
+                    resultBox.classList.add('hidden');
+                    return;
+                }
+                
+                // Reset errors if valid
+                amountInput.style.borderColor = '';
+                amountErrorDiv.style.display = 'none';
+
+                const fromCurr = fromSelect.value;
+                const toCurr = toSelect.value;
+
+                // Mathematics
+                // Convert From -> USD -> To
+                const amountInUsd = amountVal / exchangeRates[fromCurr];
+                const finalConvertedAmount = amountInUsd * exchangeRates[toCurr];
+                
+                // Calculate singular conversion rate (1 From = X To)
+                const singularRate = (1 / exchangeRates[fromCurr]) * exchangeRates[toCurr];
+
+                // Update UI Display
+                rateInfoEl.textContent = `1 ${fromCurr} = ${singularRate.toFixed(4)} ${toCurr}`;
+                finalAmountEl.innerHTML = `${formatCurrency(finalConvertedAmount)} <span>${toCurr}</span>`;
+                
+                resultBox.classList.remove('hidden');
+            };
+
+            // Event Listeners
+            convertBtn.addEventListener('click', calculateConversion);
+
+            // Trigger conversion when pressing enter on the input field
+            amountInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') calculateConversion();
+            });
+
+            // Swap button functionality
+            swapBtn.addEventListener('click', () => {
+                const temp = fromSelect.value;
+                fromSelect.value = toSelect.value;
+                toSelect.value = temp;
+                
+                // Auto calculate if there's already a valid number
+                if (amountInput.value && !isNaN(parseFloat(amountInput.value))) {
+                    calculateConversion();
+                }
+            });
+
+            // Clear errors on input focus
+            amountInput.addEventListener('input', () => {
+                amountInput.style.borderColor = '';
+                amountErrorDiv.style.display = 'none';
+                resultBox.classList.add('hidden');
+            });
+            
+            // Also update live when changing dropdowns (optional UX enhancement)
+            fromSelect.addEventListener('change', () => {
+                if(amountInput.value) calculateConversion();
+            });
+            toSelect.addEventListener('change', () => {
+                if(amountInput.value) calculateConversion();
+            });
+        });
+    </script>
+</body>
+</html>

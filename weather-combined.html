@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Weather App</title>
+    <!-- Professional Google Font: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Axios for HTTP Requests -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+    <style>
+        /* --- COMBINED CSS CODE --- */
+        :root {
+            --bg-color: #e2e8f0;
+            --card-bg: #ffffff;
+            --text-main: #1a202c;
+            --text-muted: #718096;
+            --primary: #3182ce;
+            --primary-hover: #2b6cb0;
+            --error: #e53e3e;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgb(216, 241, 230) 0%, rgb(233, 226, 255) 90%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex-grow: 1;
+            padding: 16px 20px;
+            border: 2px solid #edf2f7;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #f7fafc;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--primary);
+            font-weight: 500;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(49, 130, 206, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            color: #c53030;
+            background-color: #fff5f5;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            text-align: center;
+            font-weight: 500;
+            border: 1px solid #feb2b2;
+        }
+
+        .weather-card {
+            background: linear-gradient(145deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: inset 0 2px 4px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid #e2e8f0;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .weather-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .temp-box {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 5px;
+            color: #2b6cb0;
+            letter-spacing: -1.5px;
+        }
+
+        .description {
+            text-transform: capitalize;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px dashed #cbd5e0;
+            padding-top: 25px;
+        }
+
+        .detail {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .detail:last-child {
+            align-items: flex-end;
+        }
+
+        .detail .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .detail .value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .api-note {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #a0aec0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Weather Check</h1>
+            <p>Find current weather conditions for any city.</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name..." autocomplete="off">
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <div id="loading" class="hidden">
+            <div class="spinner"></div> Wait, fetching data...
+        </div>
+        
+        <div id="error" class="error-msg hidden"></div>
+
+        <div id="weatherResult" class="weather-card hidden">
+            <div class="weather-header">
+                <h2 id="cityName">--</h2>
+                <img id="weatherIcon" src="" alt="Weather icon">
+            </div>
+            
+            <div class="weather-body">
+                <div class="temp-box">
+                    <span id="temperature">--</span>°C
+                </div>
+                <p id="description" class="description">--</p>
+                
+                <div class="details">
+                    <div class="detail">
+                        <span class="label">Humidity</span>
+                        <span id="humidity" class="value">--%</span>
+                    </div>
+                    <div class="detail">
+                        <span class="label">Wind Speed</span>
+                        <span id="windSpeed" class="value">-- m/s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="api-note">Powered by Open-Meteo API (Fully Public)</div>
+    </div>
+
+    <!-- --- COMBINED JAVASCRIPT CODE --- -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchBtn = document.getElementById('searchBtn');
+            const cityInput = document.getElementById('cityInput');
+            const weatherResult = document.getElementById('weatherResult');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+
+            const cityNameEl = document.getElementById('cityName');
+            const weatherIconEl = document.getElementById('weatherIcon');
+            const temperatureEl = document.getElementById('temperature');
+            const descriptionEl = document.getElementById('description');
+            const humidityEl = document.getElementById('humidity');
+            const windSpeedEl = document.getElementById('windSpeed');
+
+            // Helper to translate Open-Meteo WMO Weather codes
+            const getWmoInfo = (code) => {
+                switch (true) {
+                    case (code === 0): return { desc: 'Clear sky', icon: '01d' };
+                    case (code === 1): return { desc: 'Mainly clear', icon: '02d' };
+                    case (code === 2): return { desc: 'Partly cloudy', icon: '03d' };
+                    case (code === 3): return { desc: 'Overcast', icon: '04d' };
+                    case (code === 45 || code === 48): return { desc: 'Fog', icon: '50d' };
+                    case (code >= 51 && code <= 57): return { desc: 'Drizzle', icon: '09d' };
+                    case (code >= 61 && code <= 65): return { desc: 'Rain', icon: '10d' };
+                    case (code >= 66 && code <= 67): return { desc: 'Freezing Rain', icon: '13d' };
+                    case (code >= 71 && code <= 77): return { desc: 'Snow fall', icon: '13d' };
+                    case (code >= 80 && code <= 82): return { desc: 'Rain showers', icon: '09d' };
+                    case (code >= 85 && code <= 86): return { desc: 'Snow showers', icon: '13d' };
+                    case (code >= 95 && code <= 99): return { desc: 'Thunderstorm', icon: '11d' };
+                    default: return { desc: 'Unknown weather', icon: '03d' };
+                }
+            };
+
+            const fetchWeather = async () => {
+                const city = cityInput.value.trim();
+                
+                if (!city) {
+                    showError('Please enter a city name.');
+                    return;
+                }
+
+                // Reset UI state
+                errorDiv.classList.add('hidden');
+                weatherResult.classList.add('hidden');
+                loading.classList.remove('hidden');
+
+                try {
+                    // 1. Geocoding API to get Latitude & Longitude from City Name (Free)
+                    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+                    const geoResponse = await axios.get(geoUrl);
+                    
+                    if (!geoResponse.data.results || geoResponse.data.results.length === 0) {
+                        showError('City not found. Please verify the spelling.');
+                        return;
+                    }
+                    
+                    const location = geoResponse.data.results[0];
+                    const lat = location.latitude;
+                    const lon = location.longitude;
+                    const country = location.country || '';
+                    const name = location.name;
+
+                    // 2. Weather API using Lat & Lon (Free)
+                    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
+                    const weatherResponse = await axios.get(weatherUrl);
+                    const current = weatherResponse.data.current;
+                    
+                    const wmoInfo = getWmoInfo(current.weather_code);
+
+                    // Populate UI
+                    cityNameEl.textContent = country ? `${name}, ${country}` : name;
+                    temperatureEl.textContent = Math.round(current.temperature_2m);
+                    descriptionEl.textContent = wmoInfo.desc;
+                    humidityEl.textContent = `${current.relative_humidity_2m}%`;
+                    windSpeedEl.textContent = `${current.wind_speed_10m} m/s`;
+                    
+                    // We can still use OpenWeatherMap's completely free visual icons visually
+                    weatherIconEl.src = `https://openweathermap.org/img/wn/${wmoInfo.icon}@2x.png`;
+                    
+                    // Show result panel
+                    loading.classList.add('hidden');
+                    weatherResult.classList.remove('hidden');
+                    
+                } catch (error) {
+                    loading.classList.add('hidden');
+                    console.error('Error fetching data:', error);
+                    showError('Network error or server is down.');
+                }
+            };
+
+            const showError = (message) => {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+                weatherResult.classList.add('hidden');
+                loading.classList.add('hidden');
+            };
+
+            searchBtn.addEventListener('click', fetchWeather);
+
+            cityInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') fetchWeather();
+            });
+            
+            // Example testing instantly: 
+            // cityInput.value = 'London';
+            // fetchWeather();
+        });
+    </script>
+</body>
+</html>
